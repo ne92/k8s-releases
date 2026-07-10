@@ -1,0 +1,23 @@
+nodeSelector:
+    kubernetes.io/hostname: worker-node
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 32Mi
+
+prometheus:
+  enabled: false
+
+startupapicheck:
+  enabled: false
+
+webhook:
+  resources: {}
+  nodeSelector:
+    kubernetes.io/hostname: worker-node
+
+cainjector:
+  resources: {}
+  nodeSelector:
+    kubernetes.io/hostname: worker-node

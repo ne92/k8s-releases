@@ -1,0 +1,58 @@
+replicaCount: 1
+image:
+  repository: homeassistant/home-assistant
+  tag: 2026.6.1
+  pullPolicy: IfNotPresent
+
+podSecurityContext:
+  runAsUser: 0
+  fsGroup: 0
+
+resources:
+  requests:
+    memory: "256Mi"
+    cpu: "250m"
+  limits:
+    memory: "1Gi"
+    cpu: "1000m"
+
+env:
+  TZ: UTC
+
+zigbeeDongle:
+  enabled: true
+  hostPath: /dev/serial/by-id/<USB_DEVICE_ID>
+  containerPath: /dev/ttyUSB0
+
+homeassistantConfig: |
+  http:
+    use_x_forwarded_for: true
+    trusted_proxies:
+      - <Trusted_Proxy_IP>
+  
+  homeassistant:
+    external_url: "https://homeassistant.example.com"
+  
+  recorder:
+    purge_keep_days: 10
+  
+  default_config: 
+  mobile_app:
+  automation: !include automations.yaml
+  script: !include scripts.yaml
+  scene: !include scenes.yaml
+
+service:
+  type: ClusterIP
+  port: 8123
+
+persistence:
+  enabled: true
+  accessMode: ReadWriteOnce
+  size: 10Gi
+  mountPath: /config
+  storageClassName: local-path
+
+nodeSelector:
+  enabled: true
+  hostname: worker-node

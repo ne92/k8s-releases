@@ -1,0 +1,18 @@
+repositories:
+  - name: incubator
+    url: https://charts.helm.sh/incubator
+
+templates:
+  values: &values
+    namespace: mosquitto
+    labels:
+      sub_release: mosquitto
+    values:
+      - "values.yaml"
+      - "templates/{{.Release.Name}}.yaml.gotmpl"
+
+releases:
+  - name: mosquitto
+    <<: *values
+    chart: incubator/raw
+    version: "0.2.5"

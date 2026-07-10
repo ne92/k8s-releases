@@ -1,0 +1,4 @@
+environments:
+  intsvc-k8s:
+    values:
+      - clusters/intsvc-k8s/values.yaml

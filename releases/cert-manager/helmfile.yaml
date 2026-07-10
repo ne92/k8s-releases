@@ -1,0 +1,15 @@
+templates:
+  values: &values
+    namespace: cert-manager
+    labels:
+      sub_release: cert-manager
+    values:
+      - "templates/{{.Release.Name}}.yaml.gotmpl"
+
+
+releases:
+  - name: cert-manager
+    <<: *values
+    namespace: cert-manager
+    chart: oci://quay.io/jetstack/charts/cert-manager
+    version: "v1.12.17"

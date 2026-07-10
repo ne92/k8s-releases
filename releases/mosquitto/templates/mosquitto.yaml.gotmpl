@@ -1,0 +1,123 @@
+{{- $vals := fromYaml (readFile "../values.yaml") }}
+
+resources:
+
+  - apiVersion: v1
+    kind: PersistentVolume
+    metadata:
+      name: "{{ .Release.Name }}-pv"
+      labels:
+        app.kubernetes.io/name: mosquitto
+        app.kubernetes.io/instance: "{{ .Release.Name }}"
+    spec:
+      capacity:
+        storage: {{ $vals.persistence.size }}
+      accessModes:
+        - {{ $vals.persistence.accessMode }}
+      storageClassName: {{ $vals.persistence.storageClassName }}
+      hostPath:
+        path: /mnt/mosquitto
+        type: DirectoryOrCreate
+
+  - apiVersion: v1
+    kind: PersistentVolumeClaim
+    metadata:
+      name: "{{ .Release.Name }}-data"
+      labels:
+        app.kubernetes.io/name: mosquitto
+        app.kubernetes.io/instance: "{{ .Release.Name }}"
+    spec:
+      accessModes:
+        - "{{ $vals.persistence.accessMode }}"
+      resources:
+        requests:
+          storage: {{ $vals.persistence.size }}
+      storageClassName: {{ $vals.persistence.storageClassName }}
+
+  - apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: "{{ .Release.Name }}-config"
+      labels:
+        app.kubernetes.io/name: mosquitto
+        app.kubernetes.io/instance: "{{ .Release.Name }}"
+    data:
+      mosquitto.conf: |
+        listener 1883
+        allow_anonymous true
+        persistence true
+        persistence_location /mosquitto/data/
+
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: "{{ .Release.Name }}"
+      labels:
+        app.kubernetes.io/name: mosquitto
+        app.kubernetes.io/instance: "{{ .Release.Name }}"
+        app.kubernetes.io/managed-by: "helmfile"
+        app.kubernetes.io/component: mosquitto
+    spec:
+      replicas: {{ $vals.replicaCount }}
+      selector:
+        matchLabels:
+          app.kubernetes.io/name: mosquitto
+          app.kubernetes.io/instance: "{{ .Release.Name }}"
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: mosquitto
+            app.kubernetes.io/instance: "{{ .Release.Name }}"
+        spec:
+          securityContext:
+            runAsUser: {{ $vals.podSecurityContext.runAsUser }}
+            fsGroup: {{ $vals.podSecurityContext.fsGroup }}
+{{- if $vals.nodeSelector }}
+          nodeSelector:
+{{ toYaml $vals.nodeSelector | indent 12 }}
+{{- end }}
+          containers:
+            - name: mosquitto
+              image: "{{ $vals.image.repository }}:{{ $vals.image.tag }}"
+              imagePullPolicy: {{ $vals.image.pullPolicy }}
+              ports:
+                - containerPort: 1883
+                  name: mqtt
+              volumeMounts:
+                - name: data
+                  mountPath: {{ $vals.persistence.mountPath }}
+                - name: config
+                  mountPath: /mosquitto/config/mosquitto.conf
+                  subPath: mosquitto.conf
+              resources:
+                requests:
+                  memory: {{ $vals.resources.requests.memory }}
+                  cpu: {{ $vals.resources.requests.cpu }}
+                limits:
+                  memory: {{ $vals.resources.limits.memory }}
+                  cpu: {{ $vals.resources.limits.cpu }}
+          volumes:
+            - name: data
+              persistentVolumeClaim:
+                claimName: "{{ .Release.Name }}-data"
+            - name: config
+              configMap:
+                name: "{{ .Release.Name }}-config"
+
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: "{{ .Release.Name }}"
+      labels:
+        app.kubernetes.io/name: mosquitto
+        app.kubernetes.io/instance: "{{ .Release.Name }}"
+    spec:
+      type: {{ $vals.service.type }}
+      ports:
+        - port: {{ $vals.service.port }}
+          targetPort: mqtt
+          protocol: TCP
+          name: mqtt
+      selector:
+        app.kubernetes.io/name: mosquitto
+        app.kubernetes.io/instance: "{{ .Release.Name }}"

@@ -1,0 +1,18 @@
+repositories:
+  - name: incubator
+    url: https://charts.helm.sh/incubator
+
+templates:
+  values: &values
+    namespace: zigbee2mqtt
+    labels:
+      sub_release: zigbee2mqtt
+    values:
+      - "values.yaml"
+      - "templates/{{.Release.Name}}.yaml.gotmpl"
+
+releases:
+  - name: zigbee2mqtt
+    <<: *values
+    chart: incubator/raw
+    version: "0.2.5"
