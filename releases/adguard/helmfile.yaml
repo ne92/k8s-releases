@@ -1,0 +1,13 @@
+repositories:
+  - name: incubator
+    url: https://charts.helm.sh/incubator
+
+releases:
+  - name: adguard
+    namespace: adguard
+    chart: incubator/raw
+    version: "0.2.5"
+    labels:
+      sub_release: adguard
+    values:
+      - templates/adguard.yaml.gotmpl
