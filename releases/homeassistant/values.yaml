@@ -1,7 +1,7 @@
 replicaCount: 1
 image:
   repository: homeassistant/home-assistant
-  tag: 2026.6.1
+  tag: 2026.12.2
   pullPolicy: IfNotPresent
 
 podSecurityContext:
@@ -21,14 +21,10 @@ env:
 
 zigbeeDongle:
   enabled: true
-  hostPath: /dev/serial/by-id/<USB_DEVICE_ID>
+  hostPath: /dev/ttyUSB0
   containerPath: /dev/ttyUSB0
 
 homeassistantConfig: |
-  http:
-    use_x_forwarded_for: true
-    trusted_proxies:
-      - <Trusted_Proxy_IP>
   
   homeassistant:
     external_url: "https://homeassistant.example.com"

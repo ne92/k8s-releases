@@ -1,8 +1,3 @@
-# Public-safe mirror
-
-This repository is a sanitized mirror of k8s-core-releases intended for public use.
-It contains Kubernetes deployment definitions and Helmfile configuration for a small self-hosted platform stack.
-
 ## What this stack does
 This repository manages a collection of applications and supporting services on a Kubernetes cluster using Helmfile. Each release folder represents a component that can be installed, upgraded, or removed as part of the cluster lifecycle.
 

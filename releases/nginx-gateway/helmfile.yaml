@@ -1,7 +1,3 @@
-repositories:
-  - name: incubator
-    url: https://charts.helm.sh/incubator
-
 templates:
   values: &values
     namespace: nginx-gateway
@@ -25,17 +21,24 @@ releases:
   - name: httproute-argocd
     <<: *httproute-values
     namespace: argocd
-    chart: incubator/raw
-    version: "0.2.5"
+    chart: ./charts/raw
 
   - name: httproute-homeassistant
     <<: *httproute-values
     namespace: homeassistant
-    chart: incubator/raw
-    version: "0.2.5"
-  
+    chart: ./charts/raw
+   
   - name: httproute-zigbee2mqtt
     <<: *httproute-values
     namespace: zigbee2mqtt
-    chart: incubator/raw
-    version: "0.2.5"
+    chart: ./charts/raw
+
+  - name: httproute-adguard
+    <<: *httproute-values
+    namespace: adguard
+    chart: ./charts/raw
+   
+  - name: httproute-litellm
+    <<: *httproute-values
+    namespace: litellm
+    chart: ./charts/raw

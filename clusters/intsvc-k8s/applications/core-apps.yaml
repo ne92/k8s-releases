@@ -6,7 +6,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: git@github.com:ne92/k8s-core-releases.git
+    repoURL: git@github.com:your-org/k8s-releases.git
     targetRevision: main
     path: clusters/intsvc-k8s/applications
   destination:

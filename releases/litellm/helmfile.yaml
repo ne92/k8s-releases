@@ -1,0 +1,18 @@
+repositories:
+  - name: litellm
+    url: oci://ghcr.io/berriai
+    oci: true
+
+templates:
+  values: &values
+    namespace: litellm
+    labels:
+      sub_release: litellm
+    values:
+      - "templates/{{.Release.Name}}.yaml.gotmpl"
+
+releases:
+  - name: litellm
+    <<: *values
+    chart: oci://ghcr.io/berriai/litellm-helm
+    version: "1.109.1"

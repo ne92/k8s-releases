@@ -14,7 +14,7 @@ releases:
   - name: argocd
     <<: *values
     chart: argo/argo-cd
-    version: "9.5.19"
+    version: "10.9.0"
     hooks:
       - events: ["postsync"]
         command: kubectl apply -f hooks/helmfile-cmp-plugin.yaml

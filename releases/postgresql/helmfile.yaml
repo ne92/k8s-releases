@@ -1,0 +1,13 @@
+templates:
+  values: &values
+    namespace: postgresql
+    labels:
+      sub_release: postgresql
+    values:
+      - "templates/{{ .Release.Name }}.yaml.gotmpl"
+
+releases:
+  - name: postgresql
+    <<: *values
+    chart: oci://registry-1.docker.io/bitnamicharts/postgresql
+    version: 18.8.0

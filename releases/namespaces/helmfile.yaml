@@ -22,3 +22,18 @@ releases:
     <<: *values
     chart: incubator/raw
     version: "0.2.5"
+  
+  - name: adguard
+    <<: *values
+    chart: incubator/raw
+    version: "0.2.5"
+  
+  - name: litellm
+    <<: *values
+    chart: incubator/raw
+    version: "0.2.5"
+
+  - name: cert-manager
+    <<: *values
+    chart: incubator/raw
+    version: "0.2.5"

@@ -1,0 +1,23 @@
+auth:
+  existingSecret: postgresql-auth
+  username:     #your-username
+  database:     #your-database
+
+primary:
+  nodeSelector:
+    kubernetes.io/hostname: controlplane
+  persistence:
+    size: 8Gi
+    storageClass: rancher-local-path
+  resources:
+    requests:
+      memory: 256Mi
+      cpu: 250m
+    limits:
+      memory: 512Mi
+      cpu: "1"
+  networkPolicy:
+    enabled: false
+
+volumePermissions:
+  enabled: true

@@ -1,5 +1,6 @@
 nginxGateway:
   name: "nginx-gateway"
+  replicas: 1
   autoscaling:
     enable: false
     annotations: {}
@@ -25,7 +26,7 @@ nginxGateway:
     kubernetes.io/hostname: worker-node
 
 nginx:
-  replicas: 1
+  replicas: 2
 
   autoscaling:
     enable: false
@@ -44,11 +45,21 @@ nginx:
     nodePorts: 
       - port: 30025
         listenerPort: 80
+      - port: 30026
+        listenerPort: 443
     debug: false
   
   pod:
-    nodeSelector:
-      kubernetes.io/hostname: worker-node
+    affinity:
+      podAntiAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+        - labelSelector:
+            matchExpressions:
+            - key: gateway.networking.k8s.io/gateway-name
+              operator: In
+              values:
+              - nginx-gateway
+          topologyKey: "kubernetes.io/hostname"
 
 gateways:
   - name: nginx-gateway
@@ -58,9 +69,17 @@ gateways:
     spec:
       gatewayClassName: nginx
       listeners:
-        - name: http
-          port: 80
-          protocol: HTTP
+        - name: https
+          hostname: "*.example.com"
+          port: 443
+          protocol: HTTPS
+          tls:
+            mode: Terminate
+            certificateRefs:
+            - name: wildcard-tls-secret
+              kind: Secret
+              group: ""
+              namespace: nginx-gateway
           allowedRoutes:
             namespaces:
               from: All

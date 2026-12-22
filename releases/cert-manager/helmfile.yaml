@@ -6,10 +6,25 @@ templates:
     values:
       - "templates/{{.Release.Name}}.yaml.gotmpl"
 
+  tls: &tls
+    labels:
+      sub_release: tls
+    values:
+      - "templates/{{.Release.Name}}.yaml.gotmpl"
+
 
 releases:
   - name: cert-manager
     <<: *values
-    namespace: cert-manager
     chart: oci://quay.io/jetstack/charts/cert-manager
     version: "v1.12.17"
+
+  - name: cluster-issuer
+    <<: *tls
+    namespace: cert-manager
+    chart: ./charts/raw
+
+  - name: wildcard-tls
+    <<: *tls
+    namespace: nginx-gateway
+    chart: ./charts/raw

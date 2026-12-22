@@ -1,0 +1,20 @@
+{{- range .Values.resources }}
+---
+apiVersion: {{ .apiVersion }}
+kind: {{ .kind }}
+metadata:
+  name: {{ .metadata.name }}
+{{- if .metadata.namespace }}
+  namespace: {{ .metadata.namespace }}
+{{- end }}
+{{- if .metadata.labels }}
+  labels:
+{{ toYaml .metadata.labels | indent 4 }}
+{{- end }}
+{{- if .metadata.annotations }}
+  annotations:
+{{ toYaml .metadata.annotations | indent 4 }}
+{{- end }}
+spec:
+{{ toYaml .spec | indent 2 }}
+{{- end }}
